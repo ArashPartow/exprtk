@@ -1342,6 +1342,61 @@ struct test_xyzw
 };
 
 template <typename T>
+inline bool run_ieee_result_tests(const test_xy<T>* test_list,
+                                  const std::size_t test_list_size,
+                                  const typename exprtk::parser<T>::settings_store& settings)
+{
+   bool result_ok = true;
+
+   for (std::size_t i = 0; i < test_list_size; ++i)
+   {
+      const test_xy<T>& test = test_list[i];
+
+      T x = test.x;
+      T y = test.y;
+
+      exprtk::symbol_table<T> symbol_table;
+      symbol_table.add_variable("x",x);
+      symbol_table.add_variable("y",y);
+
+      exprtk::expression<T> expression;
+      expression.register_symbol_table(symbol_table);
+
+      exprtk::parser<T> parser(settings);
+
+      if (!parser.compile(test.expr,expression))
+      {
+         printf("run_test01() - Error: %s   Expression: %s\n",
+                parser.error().c_str(),
+                test.expr.c_str());
+
+         result_ok = false;
+
+         continue;
+      }
+
+      const T result = expression.value();
+
+      // Compare exactly: NaN with NaN, and inf with inf of the same sign.
+      const bool same = std::isnan(test.result) ? std::isnan(result) : (result == test.result);
+
+      if (!same)
+      {
+         printf("run_test01() - IEEE Result Error:  Expression: [%s]\tx: %g\ty: %g\tExpected: %g\tResult: %g\n",
+                test.expr.c_str(),
+                static_cast<double>(test.x),
+                static_cast<double>(test.y),
+                static_cast<double>(test.result),
+                static_cast<double>(result));
+
+         result_ok = false;
+      }
+   }
+
+   return result_ok;
+}
+
+template <typename T>
 bool run_test01()
 {
    {
@@ -2093,6 +2148,64 @@ bool run_test01()
          {
             return false;
          }
+      }
+   }
+
+   {
+      // Each expression must give the value IEEE arithmetic gives for its text.
+      typedef typename exprtk::parser<T>::settings_store settings_t;
+
+      const T inf = std::numeric_limits<T>::infinity();
+      const T nan = std::numeric_limits<T>::quiet_NaN();
+
+      // (c * x) +/- (c * y) and its other spellings are factored to
+      // c * (x +/- y) only where c is finite and not zero. These hold with
+      // the default settings, where strength reduction is on.
+      const test_xy<T> factored_list[] =
+      {
+         test_xy<T>("x * (1 / 0) + y * (1 / 0)",T(0),T( 1),nan),
+         test_xy<T>("(1 / 0) * x + (1 / 0) * y",T(0),T( 1),nan),
+         test_xy<T>("(1 / 0) * x + y * (1 / 0)",T(0),T( 1),nan),
+         test_xy<T>("x * (1 / 0) + (1 / 0) * y",T(0),T( 1),nan),
+         test_xy<T>("x * (1 / 0) - y * (1 / 0)",T(0),T(-1),nan)
+      };
+
+      // With strength reduction off, an operation with a constant 0 operand
+      // is computed: 0 * inf is NaN, 0 / 0 is NaN, 1 / 0 is inf, and
+      // 0 + -0 is +0.
+      const test_xy<T> zero_operand_list[] =
+      {
+         test_xy<T>("0 * x"               ,inf     ,T(0),nan    ),
+         test_xy<T>("x * 0"               ,inf     ,T(0),nan    ),
+         test_xy<T>("0 / x"               ,T(0)    ,T(0),nan    ),
+         test_xy<T>("x / 0"               ,T(1)    ,T(0),inf    ),
+         test_xy<T>("1 / (0 + x)"         ,T(-0.0) ,T(0),inf    ),
+         test_xy<T>("1 / (x + 0)"         ,T(-0.0) ,T(0),inf    ),
+         test_xy<T>("0 * (2 + sin(x))"    ,inf     ,T(0),nan    ),
+         test_xy<T>("(2 + sin(x)) * 0"    ,inf     ,T(0),nan    ),
+         test_xy<T>("0 / (2 + sin(x))"    ,inf     ,T(0),nan    ),
+         test_xy<T>("(2 + sin(x)) / 0"    ,T(0)    ,T(0),inf    ),
+         test_xy<T>("1 / (0 + sin(x))"    ,T(-0.0) ,T(0),inf    ),
+         test_xy<T>("1 / (sin(x) + 0)"    ,T(-0.0) ,T(0),inf    ),
+         test_xy<T>("0 * (2 * sin(x))"    ,inf     ,T(0),nan    ),
+         test_xy<T>("(2 * sin(x)) * 0"    ,inf     ,T(0),nan    ),
+         test_xy<T>("if (0 * x < 1, 3, 4)",inf     ,T(0),T(4)   )
+      };
+
+      settings_t no_strength_reduction;
+      no_strength_reduction.disable_strength_reduction();
+
+      const std::size_t factored_list_size     = sizeof(factored_list    ) / sizeof(test_xy<T>);
+      const std::size_t zero_operand_list_size = sizeof(zero_operand_list) / sizeof(test_xy<T>);
+
+      // Run every list, so that a failure in one does not hide the others.
+      const bool factored_ok               = run_ieee_result_tests(factored_list, factored_list_size, settings_t());
+      const bool factored_unreduced_ok     = run_ieee_result_tests(factored_list, factored_list_size, no_strength_reduction);
+      const bool zero_operand_unreduced_ok = run_ieee_result_tests(zero_operand_list, zero_operand_list_size, no_strength_reduction);
+
+      if (!factored_ok || !factored_unreduced_ok || !zero_operand_unreduced_ok)
+      {
+         return false;
       }
    }
 

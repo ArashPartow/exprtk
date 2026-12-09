@@ -35724,19 +35724,19 @@ namespace exprtk
 
                details::free_node(*expr_gen.node_allocator_,branch[0]);
 
-               if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+               if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                {
                   details::free_node(*expr_gen.node_allocator_,branch[1]);
 
                   return expr_gen(T(0));
                }
-               else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                {
                   details::free_node(*expr_gen.node_allocator_, branch[1]);
 
                   return expr_gen(T(0));
                }
-               else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   return branch[1];
                else if (std::equal_to<T>()(T(1),c) && (details::e_mul == operation))
                   return branch[1];
@@ -35862,19 +35862,19 @@ namespace exprtk
 
                details::free_node(*(expr_gen.node_allocator_), branch[1]);
 
-               if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+               if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                {
                   details::free_node(*expr_gen.node_allocator_, branch[0]);
 
                   return expr_gen(T(0));
                }
-               else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                {
                   details::free_node(*expr_gen.node_allocator_, branch[0]);
 
                   return expr_gen(std::numeric_limits<T>::quiet_NaN());
                }
-               else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   return branch[0];
                else if (std::equal_to<T>()(T(1),c) && (details::e_mul == operation))
                   return branch[0];
@@ -35986,21 +35986,21 @@ namespace exprtk
 
                   const Type c = static_cast<details::literal_node<Type>*>(branch[1])->value();
 
-                  if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+                  if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[0]);
                      details::free_node(*expr_gen.node_allocator_, branch[1]);
 
                      return expr_gen(T(0));
                   }
-                  else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+                  else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[0]);
                      details::free_node(*expr_gen.node_allocator_, branch[1]);
 
                      return expr_gen(T(std::numeric_limits<T>::quiet_NaN()));
                   }
-                  else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+                  else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[1]);
 
@@ -36074,21 +36074,21 @@ namespace exprtk
 
                   const Type c = static_cast<details::literal_node<Type>*>(branch[0])->value();
 
-                  if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+                  if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[0]);
                      details::free_node(*expr_gen.node_allocator_, branch[1]);
 
                      return expr_gen(T(0));
                   }
-                  else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+                  else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[0]);
                      details::free_node(*expr_gen.node_allocator_, branch[1]);
 
                      return expr_gen(T(0));
                   }
-                  else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+                  else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   {
                      details::free_node(*expr_gen.node_allocator_, branch[0]);
 
@@ -36391,11 +36391,11 @@ namespace exprtk
 
                details::free_node(*(expr_gen.node_allocator_),branch[0]);
 
-               if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+               if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                   return expr_gen(T(0));
-               else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                   return expr_gen(T(0));
-               else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   return static_cast<details::variable_node<Type>*>(branch[1]);
                else if (std::equal_to<T>()(T(1),c) && (details::e_mul == operation))
                   return static_cast<details::variable_node<Type>*>(branch[1]);
@@ -36433,11 +36433,11 @@ namespace exprtk
                   else
                      return expr_gen.cardinal_pow_optimisation(v,c);
                }
-               else if (std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_mul == operation))
                   return expr_gen(T(0));
-               else if (std::equal_to<T>()(T(0),c) && (details::e_div == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_div == operation))
                   return expr_gen(std::numeric_limits<T>::quiet_NaN());
-               else if (std::equal_to<T>()(T(0),c) && (details::e_add == operation))
+               else if (expr_gen.strength_reduction_enabled() && std::equal_to<T>()(T(0),c) && (details::e_add == operation))
                   return static_cast<details::variable_node<Type>*>(branch[0]);
                else if (std::equal_to<T>()(T(1),c) && (details::e_mul == operation))
                   return static_cast<details::variable_node<Type>*>(branch[0]);
@@ -38339,8 +38339,13 @@ namespace exprtk
                      return (synthesis_result) ? result : error_node();
                   }
                   // (c * v0) +/- (c * v1) --> (covov) c * (v0 +/- v1)
+                  // Only where c is finite and not zero (c - c is zero only for a finite c).
+                  // At c = 0 or c = +/-inf the two forms differ: inf*0 + inf*1 is NaN, but
+                  // inf*(0 + 1) is inf.
                   else if (
                             (std::equal_to<T>()(c0,c1)) &&
+                            (std::not_equal_to<T>()(T(0),c0)) &&
+                            (std::equal_to<T>()(T(0),c0 - c0)) &&
                             (details::e_mul == o0)      &&
                             (details::e_mul == o2)      &&
                             (
@@ -38555,8 +38560,13 @@ namespace exprtk
                      return (synthesis_result) ? result : error_node();
                   }
                   // (v0 * c) +/- (v1 * c) --> (covov) c * (v0 +/- v1)
+                  // Only where c is finite and not zero (c - c is zero only for a finite c).
+                  // At c = 0 or c = +/-inf the two forms differ: inf*0 + inf*1 is NaN, but
+                  // inf*(0 + 1) is inf.
                   else if (
                             (std::equal_to<T>()(c0,c1)) &&
+                            (std::not_equal_to<T>()(T(0),c0)) &&
+                            (std::equal_to<T>()(T(0),c0 - c0)) &&
                             (details::e_mul == o0)      &&
                             (details::e_mul == o2)      &&
                             (
@@ -38583,8 +38593,13 @@ namespace exprtk
                      return (synthesis_result) ? result : error_node();
                   }
                   // (v0 / c) +/- (v1 / c) --> (vovoc) (v0 +/- v1) / c
+                  // Only where c is finite and not zero (c - c is zero only for a finite c).
+                  // At c = 0 or c = +/-inf the two forms differ: 1/0 - 0.5/0 is NaN, but
+                  // (1 - 0.5)/0 is inf.
                   else if (
                             (std::equal_to<T>()(c0,c1)) &&
+                            (std::not_equal_to<T>()(T(0),c0)) &&
+                            (std::equal_to<T>()(T(0),c0 - c0)) &&
                             (details::e_div == o0)      &&
                             (details::e_div == o2)      &&
                             (
@@ -38777,8 +38792,13 @@ namespace exprtk
                      return (synthesis_result) ? result : error_node();
                   }
                   // (c * v0) +/- (v1 * c) --> (covov) c * (v0 +/- v1)
+                  // Only where c is finite and not zero (c - c is zero only for a finite c).
+                  // At c = 0 or c = +/-inf the two forms differ: inf*0 + inf*1 is NaN, but
+                  // inf*(0 + 1) is inf.
                   else if (
                             (std::equal_to<T>()(c0,c1)) &&
+                            (std::not_equal_to<T>()(T(0),c0)) &&
+                            (std::equal_to<T>()(T(0),c0 - c0)) &&
                             (details::e_mul == o0)      &&
                             (details::e_mul == o2)      &&
                             (
@@ -38971,8 +38991,13 @@ namespace exprtk
                      return (synthesis_result) ? result : error_node();
                   }
                   // (v0 * c) +/- (c * v1) --> (covov) c * (v0 +/- v1)
+                  // Only where c is finite and not zero (c - c is zero only for a finite c).
+                  // At c = 0 or c = +/-inf the two forms differ: inf*0 + inf*1 is NaN, but
+                  // inf*(0 + 1) is inf.
                   else if (
                             (std::equal_to<T>()(c0,c1)) &&
+                            (std::not_equal_to<T>()(T(0),c0)) &&
+                            (std::equal_to<T>()(T(0),c0 - c0)) &&
                             (details::e_mul == o0)      &&
                             (details::e_mul == o2)      &&
                             (
